@@ -122,22 +122,28 @@ namespace MarkdownComments
         {
             if (!_enabled)
                 return;
-
-            ITextViewLine oldLine = _textView.TextViewLines.GetTextViewLineContainingBufferPosition(e.OldPosition.BufferPosition);
-            ITextViewLine newLine = _textView.TextViewLines.GetTextViewLineContainingBufferPosition(e.NewPosition.BufferPosition);
-            if(newLine != oldLine)
+            try
             {
-                // TODO: testing line validity here can prevent a crash but introduce a bug with tagging
-
-                if (oldLine != null && oldLine.IsValid)
+                ITextViewLine oldLine = _textView.TextViewLines.GetTextViewLineContainingBufferPosition(e.OldPosition.BufferPosition);
+                ITextViewLine newLine = _textView.TextViewLines.GetTextViewLineContainingBufferPosition(e.NewPosition.BufferPosition);
+                if(newLine != oldLine)
                 {
-                    NotifyTagsChanged(oldLine.Extent);
-                }
+                    // TODO: testing line validity here can prevent a crash but introduce a bug with tagging
 
-                if (newLine != null && newLine.IsValid)
-                {
-                    NotifyTagsChanged(newLine.Extent);
+                    if (oldLine != null && oldLine.IsValid)
+                    {
+                        NotifyTagsChanged(oldLine.Extent);
+                    }
+
+                    if (newLine != null && newLine.IsValid)
+                    {
+                        NotifyTagsChanged(newLine.Extent);
+                    }
                 }
+            }
+            catch (ArgumentException)
+            {
+                // TODO: fix it
             }
         }
 
